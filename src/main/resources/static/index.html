@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Bot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Language Bot</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <ul class="nav nav-tabs mb-4" id="mainTabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#words" data-bs-toggle="tab">Слова</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#sentences" data-bs-toggle="tab">Предложения</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#users" data-bs-toggle="tab">Пользователи</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div id="words" class="tab-pane fade show active">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>Слова (<span id="word-count">0</span>)</h3>
+                    <button class="btn btn-success" onclick="openWordModal()">Добавить слово</button>
+                </div>
+                <div class="row" id="words-grid"></div>
+            </div>
+
+            <div id="sentences" class="tab-pane fade">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>Предложения (<span id="sentence-count">0</span>)</h3>
+                    <button class="btn btn-success" onclick="openSentenceModal()">Добавить предложение</button>
+                </div>
+                <div id="sentences-list"></div>
+            </div>
+
+            <div id="users" class="tab-pane fade">
+                <div id="users-list-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3>Пользователи (<span id="user-count">0</span>)</h3>
+                        <button class="btn btn-outline-primary" onclick="loadUsers()">Обновить</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Chat ID</th>
+                                    <th>Имя</th>
+                                    <th>Язык → Цель</th>
+                                    <th>Уровень</th>
+                                    <th>Последняя активность</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="user-details-section" style="display: none;">
+                    <div class="mb-4">
+                        <button class="btn btn-outline-secondary" onclick="backToUsersList()">← Назад к списку</button>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h4>Пользователь: <span id="user-name"></span></h4>
+                            <p class="mb-0 text-muted">Chat ID: <span id="user-chat-id"></span></p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>Не знаю (<span id="user-words-count">0</span>)</h5>
+                            <button class="btn btn-success btn-sm" onclick="openAddWordModal('user')">
+                                Добавить слово
+                            </button>
+                        </div>
+                        <div id="user-words-list"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>Избранное (<span id="favorite-words-count">0</span>)</h5>
+                            <button class="btn btn-success btn-sm" onclick="openAddWordModal('favorite')">
+                                Добавить слово
+                            </button>
+                        </div>
+                        <div id="favorite-words-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="wordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="wordModalLabel">Добавить слово</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="word-id">
+                    <div class="mb-3">
+                        <label class="form-label">Слово</label>
+                        <input type="text" class="form-control" id="word-input" placeholder="привет" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Перевод</label>
+                        <input type="text" class="form-control" id="translation-input" placeholder="你好" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Язык</label>
+                        <select class="form-control" id="lang-input">
+                            <option value="ru">Русский</option>
+                            <option value="zh">中文</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="saveWord()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sentenceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sentenceModalLabel">Добавить предложение</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="sentence-id">
+                    <div class="mb-3">
+                        <label class="form-label">Слова (через запятую)</label>
+                        <input type="text" class="form-control" id="sentence-words-input" 
+                               placeholder="я, люблю, программировать" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Правильное предложение</label>
+                        <input type="text" class="form-control" id="sentence-correct-input" 
+                               placeholder="Я люблю программировать" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Уровень</label>
+                            <select class="form-control" id="sentence-level-input">
+                                <option value="A1">A1</option>
+                                <option value="A2">A2</option>
+                                <option value="B1">B1</option>
+                                <option value="B2">B2</option>
+                                <option value="C1">C1</option>
+                                <option value="C2">C2</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Язык</label>
+                            <select class="form-control" id="sentence-language-input">
+                                <option value="ru">Русский</option>
+                                <option value="zh">中文</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSentence()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addWordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addWordModalLabel">Добавить слово</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="word-list-type">
+                    <div class="mb-3">
+                        <label class="form-label">Выберите слово</label>
+                        <select class="form-control" id="word-select">
+                            <option value="">Загрузка...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="addWordToUser()">Добавить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/admin.js"></script>
+    <script src="/js/users.js"></script>
+    <script>
+        document.querySelector('a[href="#users"]').addEventListener('shown.bs.tab', function() {
+            if (document.getElementById('users-body').children.length === 0) {
+                loadUsers();
+            }
+        });
+    </script>
+</body>
+</html>
